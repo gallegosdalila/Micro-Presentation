@@ -1,6 +1,6 @@
 # Data
 
-Run `download_proteome.py` to download the reviewed human reference proteome from UniProt (UP000005640, Swiss-Prot, canonical sequences).
+Run `data/download_proteome.py` to download the reviewed human reference proteome from UniProt (UP000005640, Swiss-Prot, canonical sequences).
 
 The full FASTA file is not included in the repository. The smaller `test_subset.fasta` file (~50 sequences) is included and contains MAGE-A family proteins, titin, unrelated proteins, and synthetic sequences for unit testing.
 
