@@ -1,18 +1,201 @@
-## Theory
-<Mathematical or logical foundation of the algorithm , data structure>
+# MinHash + LSH for Protein Similarity Screening 
 
-## Complexity
-<Time and space complexity analysis>
+## Overview 
+This project implements MinHash and Local-Sensitivity Hashing(LSH) in Python to identify proteins with similar amino acid sequences in the human proteome. 
 
-## Application
-<Specific use case in molecular sciences or computational biology>
+MinHash estimates Jaccard similarity using compact signatures, while LSH allows for the retrieval of candidate proteins. We will compare the results against exact Jaccard similarity to evaluate accuracy, retrieval performance, and computational efficiency.
+
+The biological application focuses on MAGE-A family proteins and published cases of off-target recognition in engineered T-cell therapy. The goal is to evaluate how sequence similarity screening can identify candidates for further probing while also examining the limitations of this approach. 
+
+This implementation is intended for computational similarity screening; it does not predict or confirm biological cross-reactivity. 
+
+## Dataset -TBD 
+
+The primary dataset is the reviewed human reference proteome from UniProt (Swiss-Prot), containing approximately 20,400 canonical protein sequences. The final sequence count will be confirmed after downloading the dataset. [got to update once project complete ]
+
+Development and testing will use a smaller dataset of approximately 50 protein sequences before scaling to the full proteome. [also maybe update ]
+
+The test dataset will include:
+- MAGE-A family proteins
+- Titin
+- Unrelated proteins for comparison
+- Synthetic sequences for correctness testing
+
+Dataset details, including the UniProt release, download date, sequence count, and preprocessing decisions, will be documented in [`data/README.md`](data/README.md).
+
+## Computational Approach 
+
+Our approach: 
+
+Protein sequences → K-mer sets → MinHash signatures → LSH candidate retrieval → Exact Jaccard verification
+
+The main components are:
+
+K-mer generation: Divide protein sequences into overlapping subsequences of length k and represent each protein as a set of unique k-mers.
+
+Exact Jaccard similarity: Calculate similarity between k-mer sets to establish reference values for evaluating MinHash and LSH.
+
+MinHash: Generate fixedl ength signatures to estimate Jaccard similarity.
+
+Locality Sensitive Hashing (LSH): Use signature banding and hash buckets to retrieve candidate proteins without comparing against every protein in the dataset.
+
+Evaluation: Compare approximate results against exact similarity and assess retrieval accuracy, computational efficiency, and biological limitations.
+
+## Repo Structure - also TBD 
+
+```text
+minhash-lsh-protein-similarity/
+│
+├── README.md
+├── requirements.txt
+├── .gitignore
+│
+├── src/
+│   ├── data_loader.py
+│   ├── kmers.py
+│   ├── exact.py
+│   ├── minhash.py
+│   ├── lsh.py
+│   └── benchmark.py
+│
+├── tests/
+│   └── test_algorithms.py
+│
+├── data/
+│   ├── README.md
+│   └── download_proteome.py
+│
+├── docs/
+│   ├── references.md
+│   └── contributions.md
+│
+├── notebooks/
+│   └── demo.ipynb
+│
+└── results/
+    └── figures/
+```
+
+[update as we move]
+
+### Project Components 
+
+| Component | Main Files |
+|---|---|
+| Data loading and FASTA parsing | `src/data_loader.py`, `data/download_proteome.py` |
+| K-mer generation and exact similarity | `src/kmers.py`, `src/exact.py` |
+| MinHash | `src/minhash.py` |
+| LSH | `src/lsh.py` |
+| Integration and benchmarking | `notebooks/demo.ipynb`, `src/benchmark.py` |
+| Testing | `tests/test_algorithms.py`|
+
+## Setup Instructions - TBD
+The README will include:
+- Required Python version and dependencies (requirements.txt)
+
+- Instructions for installing the required packages
+
+- Instructions for downloading or loading the protein dataset
+
+- Steps for running the demonstration notebook
+
+- Instructions for running the correctness tests
+
+## Experiments TBD 
+The goal is to test the implementation using a smaller dataset before moving to the full human proteome.
+
+Core evaluations:
+
+- Exact Jaccard similarity: Verify similarity calculations using selected protein sequences.
+
+MinHash accuracy: Compare estimated Jaccard similarity against exact values.
+
+- LSH retrieval: Evaluate candidate retrieval and recall.
+
+- Biological case study: Apply the approach to MAGE-A family proteins and examine the limitations illustrated by the MAGE-A3/titin example.
+
+Maybe these if time allows: 
+
+- effects of k-mer length and protein size on similarity
+
+- minHash accuracy across different signature lengths
+
+- LSH performance across different banding configurations
+
+- Runtime comparisons between exact and approximate searches
+- etc etc 
+
+## Advantages and Limitations 
+MinHash and LSH can help narrow down which proteins to compare by estimating sequence similarity and retrieving potential matches without checking every protein individually.
+
+Advantages:
+- MinHash uses fixed length signatures to estimate Jaccard similarity, reducing the cost of repeated comparisons.
+- LSH can reduce the number of proteins that need to be compared directly.
+Signatures and indexes can be reused for multiple queries.
+- Parameters can be adjusted to balance recall, candidate count, and computational cost.
+
+Limitations:
+- MinHash estimates Jaccard similarity so the results may differ from exact values
+- LSH does not guarantee that every similar protein will be retrieved
+- Exact k-mer matching does not account for amino acid substitutions
+- Whole protein comparisons may miss short, biologically relevant peptide similarities
+- Sequence similarity alone cannot establish T-cell cross reactivity
+
+The MAGE-A family and MAGE-A3/titin examples help examine these limitations using biological sequences.
+
+### Starting Parameters
+
+These are the starting settings so everyone can begin code - update tbd if need to. 
+
+- **Hash family:** `h(x) = (a * x + b) % p`, with `p = 2**31 - 1`. Use `np.int64` to avoid overflow. Generate `a` and `b` using a fixed random seed, with `1 <= a < p` and `0 <= b < p`. Use the same coefficients for all proteins. Encoded k-mers must satisfy `0 <= x < p`.
+- **Signature dtype:** `np.int64`.
+- **Empty k-mer sets:** Fill the MinHash signature with `p` as a placeholder. Don't add empty signatures to the LSH index.
+- **Empty Jaccard sets:** `exact_jaccard()` returns `0.0` if both sets are empty.
+- **Empty containment:** `containment()` returns `0.0` if the query set is empty.
+- **Discarded k-mers:** Track how many k-mers are excluded during data processing. Keep `kmers()` returning `set[int]`.
+
+The main kmer length, MinHash signature length, and LSH banding configuration will be finalized after measuring the MAGE-A family similarities. 
+
+### LSH Constraint
+
+`num_bands * rows_per_band` must equal `num_hashes`.
+
+If the signature length doesn't match the LSH settings, raise a `ValueError`.
 
 
-## Advantages/Limitations
+## Function Interfaces
 
-<When to use (and not use) this approach>
+To start we can use these function interfaces:
 
+```python
+# K-mer generation and exact similarity
+kmers(seq: str, k: int) -> set[int]
+exact_jaccard(a: set[int], b: set[int]) -> float
+containment(a: set[int], b: set[int]) -> float
 
-## Demonstration 
-<Working example with biological data>
+# MinHash
+minhash_signature(
+    kmer_set: set[int],
+    num_hashes: int,
+    seed: int
+) -> np.ndarray
 
+# LSH
+class LSHIndex:
+    def __init__(self, num_bands: int, rows_per_band: int):
+        ...
+
+    def add(self, seq_id: str, signature: np.ndarray) -> None:
+        ...
+
+    def query(self, signature: np.ndarray) -> set[str]:
+        ...
+```
+
+These are the starting interfaces for each module. We can update them if needed as we integrate the code! TBD 
+
+## References
+
+This project uses published clinical studies, algorithm references, and protein sequence data from UniProt.
+
+The full reference list, including how each source is used in the project, is available in [docs/references.md](docs/references.md).
