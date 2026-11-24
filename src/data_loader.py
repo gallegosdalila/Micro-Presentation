@@ -106,7 +106,19 @@ class LoadReport:
             f'{self.n_duplicate_records} records(s)'
         )
 
-    
+    def parse_header(header: str) -> tuple[str, str, str]:
+        """
+        Reads the FASTA file line by line and converting it into one record per protein.
+        -- accession, entry name, description, and full sequence --
+        Keyed by accession for lookup by the rest of the pipeline.
+
+        The result is one record per protein keyed by accession making it ready for k-mer generation (tokenization)
+
+        reports dataset statistics as it loads: 
+        - sequence count, length range, non-standard residue counts & exact duplicate sequences 
+        """
+
+        
 
 
 
