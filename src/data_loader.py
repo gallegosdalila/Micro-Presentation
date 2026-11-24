@@ -16,7 +16,7 @@ Usage:
 
     records, report = load_fasta("data/human_proteome_reviewed.fasta")
     print(report.summary())
-    seq = records["P43357"]
+    seq = records["P453357"].sequence (protein record)
 
 """
 
@@ -68,7 +68,7 @@ class ProteinRecord:
         return collections.Counter(c for c in self.sequence if c in NON_STANDARD_AA)
 
     @property
-    def has_nonstandard(self) -> bool: 
+    def has_non_standard_residues(self) -> bool: 
         return any(c in NON_STANDARD_AA for c in self.sequence)
 
 @dataclasses.dataclass
@@ -81,8 +81,8 @@ class LoadReport:
     min_length: int = 0
     max_length: int = 0
     longest_accession: str =""
-    n_with_nonstd: int = 0
-    nonstd_counts: collections.Counter = dataclasses.field(default_factory=collections.Counter)
+    n_with_nonstandard: int = 0
+    nonstandard_counts: collections.Counter = dataclasses.field(default_factory=collections.Counter)
     duplicate_groups: list[list[str]] = dataclasses.field(default_factory=list)
     
 
@@ -93,21 +93,21 @@ class LoadReport:
 
     def summary(self) -> str:
         nonstd = ", ".join(
-            f'{aa}={n:,}' for aa, n in sorted(self.nonstd_counts.items())
+            f'{aa}={n:,}' for aa, n in sorted(self.nonstandard_counts.items())
         ) or 'none'
         return (
             f'Loaded {self.n_records:,} records from {self.source_path}\n'  # {expression : format instructions}
             f'  Total Residues        :  {self.total_residues:,}\n'
             f'  Length range          :  {self.min_length:,} - {self.max_length:,} AA'
             f'  (longest: {self.longest_accession})\n'
-            f'  Records w/ non-std    : {self.n_with_nonstd:,}\n'
+            f'  Records w/ non-std    : {self.n_with_nonstandard:,}\n'
             f'  Non-standard residues : {nonstd}\n'
             f'  Exact-duplicate seqs  : {len(self.duplicate_groups)} group(s), '
             f'{self.n_duplicate_records} records(s)'
         )
 
-    def parse_header(header: str) -> tuple[str, str, str]:
-        """
+def parse_header(header: str) -> tuple[str, str, str]:
+    """
         Reads the FASTA file line by line and converting it into one record per protein.
         -- accession, entry name, description, and full sequence --
         Keyed by accession for lookup by the rest of the pipeline.
@@ -116,7 +116,46 @@ class LoadReport:
 
         reports dataset statistics as it loads: 
         - sequence count, length range, non-standard residue counts & exact duplicate sequences 
-        """
+    """
+
+    header = header.lstrip(">").strip() # remove loading & whitespace
+    parts = header.split("|")
+
+    if len(parts) >= 3:
+        accession = parts[1]
+        rest = parts[2]
+        entry_name, _, description = rest.partition(" ")
+    else:
+        accession, _ , description = header.partition(" ")
+        entry_name = accession 
+
+    # strip trailing data 
+    # use description so it reads cleanly in tables/figures
+    for marker in (" OS=", " OX=", " GN=", " PE=", " SV="):
+        idx = description.find(marker)
+        if idx != -1:
+            description = description[:idx]
+    return accession, entry_name, description.strip()
+
+def iter_fasta(path: str | pathlib.Path) -> typing.Iterator[ProteinRecord]:
+    """
+        Yield protein records from FASTA file one at a time.
+
+        Streams rather than reading entire file so it is safe on full proteome. 
+        handles both plain & gzip inout
+    """
+
+    path = pathlib.Path(path)
+    if path.suffix == ".gz":
+        import gzip
+        fh = gzip.open(path, "rt", encoding="utf-8")
+    else:
+        fh = path.open("r", encoding="utf-8")
+
+    with fh:
+        header = None 
+
+      
 
         
 
