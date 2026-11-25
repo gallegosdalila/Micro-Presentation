@@ -45,16 +45,15 @@ def download(url: str, dest: pathlib.Path) ->  dict:
     req = urllib.request.Request(url, headers={"User-Agent": "msse-micropresentation-project/1.0"})
     with urllib.request.urlopen(req) as resp, dest.open("wb") as out:
         headers = dict(resp.headers)
-        download = 0
+        load_file = 0
         while True:
             chunk = resp.read(1 << 16)
             if not chunk:
                 break
             out.write(chunk)
-            download += len(chunk)
-            download += len(chunk)
+            load_file += len(chunk)
 
-            print(f'\r {downloaded / 1e6:.1f} MB', end="", file=sys.stderr)
+            print(f'\r {load_file / 1e6:.1f} MB', end="", file=sys.stderr)
         print(file=sys.stderr)
         return headers
 
@@ -88,24 +87,24 @@ def main() -> int:
         "query": QUERY,
         "url": STREAM_URL,
         "uniprot_release": headers.get("X-UniProt-Release", "unknown"),
-        "download_data_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "download_date_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
         "sequence_count": n_records,
         "sha256": sha256_of(fasta_path),
         "includes_isoforms": False,
 
     }
 
-    prov_path = args.outdir / PROVENANCE_NAME
+    prov_path = args.outdir / PROVENANCE_NAME 
     prov_path.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
 
-    print(f'\nUniProt release : {provenance['uniprot_release']}')
-    print(f'Download date     : {provenance['download_data_utc']}')
-    print(f'Sequence count    : {n_records:,}')
-    print(f'SHA256            : {provenance['sha256']}')
+    print(f"\nUniProt release : {provenance['uniprot_release']}")
+    print(f"Download date     : {provenance['download_date_utc']}")
+    print(f"Sequence count    : {n_records:,}")
+    print(f"SHA256            : {provenance['sha256']}")
 
     if n_records < 19000 or n_records > 22000:
-        print(f'n\WARNING: {n_records:,} sequences is outside the expected'
-              f'~20,400 range. Check that the query applied correctly.',
+        print(f"\nWARNING: {n_records:,} sequences is outside the expected "
+              f"~20,400 range. Check that the query applied correctly.",
               file=sys.stderr)
         return 1
     return 0
