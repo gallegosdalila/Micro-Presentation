@@ -75,7 +75,44 @@ def count_records(path: pathlib.Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument()
+    ap.add_argument("--outdir", type=pathlib.Path, default=pathlib.Path("data"), help="Directory to store downloaded files")
+    args = ap.parse_args()
+
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    fasta_path = args.outdir / FASTA_NAME
+
+    headers = download(STREAM_URL, fasta_path)
+
+    n_records = count_records(fasta_path)
+    provenance = {
+        "query": QUERY,
+        "url": STREAM_URL,
+        "uniprot_release": headers.get("X-UniProt-Release", "unknown"),
+        "download_data_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "sequence_count": n_records,
+        "sha256": sha256_of(fasta_path),
+        "includes_isoforms": False,
+
+    }
+
+    prov_path = args.outdir / PROVENANCE_NAME
+    prov_path.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+
+    print(f'\nUniProt release : {provenance['uniprot_release']}')
+    print(f'Download date     : {provenance['download_data_utc']}')
+    print(f'Sequence count    : {n_records:,}')
+    print(f'SHA256            : {provenance['sha256']}')
+
+    if n_records < 19000 or n_records > 22000:
+        print(f'n\WARNING: {n_records:,} sequences is outside the expected'
+              f'~20,400 range. Check that the query applied correctly.',
+              file=sys.stderr)
+        return 1
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+    
 
 
 
