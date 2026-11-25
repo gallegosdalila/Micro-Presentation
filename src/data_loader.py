@@ -182,8 +182,35 @@ def iter_fasta(path: str | pathlib.Path) -> typing.Iterator[ProteinRecord]:
                 sequence="".join(chunks)
             )
 def load_fasta(path: str | pathlib.Path):
-    
-    return list(iter_fasta(path))
+    """Load FASTA file into an accession-keyed dict. Returns (records, report)"""
+    path = pathlib.Path(path)
+    records: dict[str, ProteinRecord] = {}
+    report = LoadReport(str(path))
+    by_sequence: dict[str, list[str]] = collections.defaultdict(list)
+
+    for rec in iter_fasta(path):
+        if rec.accession in records:
+            raise ValueError(f'Duplicate accession {rec.accession!r} in {path}')
+        records[rec.accession] = rec
+        by_sequence[rec.sequence].append(rec.accession)
+
+        report.n_records += 1
+        report.total_residues += rec.length
+        if rec.length > report.max_length:
+            report.max_length = rec.length
+            report.longest_accession = rec.accession
+        if report.min_length == 0 or rec.length < report.min_length:
+            report.min_length = rec.length
+        nonstd = rec.non_standard_residues
+        if nonstd: 
+            report.n_with_nonstandard += 1
+            report.nonstandard_counts.update(nonstd)
+
+    report.duplicate_groups = sorted(
+        sorted(accs) for accs in by_sequence.values() if len(accs) > 1
+    )
+
+    return records, report
 
 # generate ground truth values for the test subset so you have something to check against 
 # here are the expected k-mer counts & Jaccard values for the synthetic cases
@@ -232,4 +259,5 @@ if __name__ == "__main__":
         print("Usage: python data_loader.py <fasta_file>")
         sys.exit(1)
 
-
+    records, report = load_fasta(sys.argv[1])
+    print(report.summary())
