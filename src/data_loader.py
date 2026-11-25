@@ -16,7 +16,7 @@ Usage:
 
     records, report = load_fasta("data/human_proteome_reviewed.fasta")
     print(report.summary())
-    seq = records["P453357"].sequence (protein record)
+    seq = records["P43357"].sequence
 
 """
 
@@ -115,8 +115,6 @@ def parse_header(header: str) -> tuple[str, str, str]:
 
         The result is one record per protein keyed by accession making it ready for k-mer generation (tokenization)
 
-        reports dataset statistics as it loads: 
-        - sequence count, length range, non-standard residue counts & exact duplicate sequences 
     """
 
     header = header.lstrip(">").strip() # remove loading & whitespace
