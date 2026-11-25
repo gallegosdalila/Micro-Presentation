@@ -32,6 +32,7 @@ import typing # vocab for describing what types your functions accept & return
 # --- Note: DO NOT RE-ORDER --- #
 # The 20-integer encoding is alphabetical by one-letter code - conventional way
 
+# alphabet ordering with A=0 to Y=19
 STANDARD_AA: str = "ACDEFGHIKLMNPQRSTVWY" # skip UOBZJX - addressed below
 AA_INDEX: dict[str, int] = {aa: i for i, aa in enumerate(STANDARD_AA)}
 ALPHABET_SIZE: int = len(STANDARD_AA) # 20
@@ -153,11 +154,81 @@ def iter_fasta(path: str | pathlib.Path) -> typing.Iterator[ProteinRecord]:
         fh = path.open("r", encoding="utf-8")
 
     with fh:
-        header = None 
+        header = None # current state of header
+        chunks = []
+        for line in fh:
+            line = line.strip()
 
-      
+            if line.startswith(">"): # boundary marker 
+                if header is not None: # check first ">" marker in the file 
+                    accession, entry_name, description = parse_header(header)
+                    yield ProteinRecord( 
+                        accession=accession,
+                        entry_name=entry_name,
+                        description=description,
+                        sequence="".join(chunks)
+                    )
+                header = line
+                chunks = []
+            else:
+                chunks.append(line.upper()) # store sequence in uppercase
 
-        
+        if header is not None:
+            accession, entry_name, description = parse_header(header)
+            yield ProteinRecord(
+                accession=accession,
+                entry_name=entry_name,
+                description=description,
+                sequence="".join(chunks)
+            )
+def load_fasta(path: str | pathlib.Path):
+    return list(iter_fasta(path))
 
+# generate ground truth values for the test subset so you have something to check against 
+# here are the expected k-mer counts & Jaccard values for the synthetic cases
+
+# --- Reference Functions for cross-validation ---
+# These functions are for checking production implementation agrees with 3.2 section notes
+
+def reference_kmer_set(sequence: str, k: int):
+    """All unique k-mers of sequence with all non-standard residues discarded"""
+    out: set[str] = set()
+
+    for i in range(len(sequence) - k + 1):
+        kmer = sequence[i:i + k]
+        if all(c in AA_INDEX for c in kmer):
+            out.add(kmer)
+    return out
+
+def reference_encode(kmer: str):
+    """Encode k-mer as a list of integers 0-19 with most significant bit first"""
+    value = 0
+    for c in kmer:
+        value = value * ALPHABET_SIZE + AA_INDEX[c]
+    return value
+
+def reference_decode(value: int, k: int) -> str:
+    """Decode integer back to k-mer string"""
+    chars = []
+    for _ in range(k):
+        value, idx = divmod(value, ALPHABET_SIZE)
+        chars.append(STANDARD_AA[idx])
+    return "".join(reversed(chars))
+
+def reference_jaccard(a: set, b: set) -> float:
+    """Compute Jaccard similarity between two sets. Defined as 0.0 when both sets empty."""
+    intersection = a & b
+    union = a | b
+    if not union:
+        return 0.0
+    return len(intersection) / len(union)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        print("Usage: python data_loader.py <fasta_file>")
+        sys.exit(1)
 
 
