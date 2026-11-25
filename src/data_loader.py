@@ -182,6 +182,7 @@ def iter_fasta(path: str | pathlib.Path) -> typing.Iterator[ProteinRecord]:
                 sequence="".join(chunks)
             )
 def load_fasta(path: str | pathlib.Path):
+    
     return list(iter_fasta(path))
 
 # generate ground truth values for the test subset so you have something to check against 
