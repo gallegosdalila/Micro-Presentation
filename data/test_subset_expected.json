@@ -1,0 +1,52 @@
+{
+  "k": 4,
+  "kmer_set_sizes": {
+    "SYN_IDENT_A": 17,
+    "SYN_IDENT_B": 17,
+    "SYN_DISJOINT_A": 1,
+    "SYN_DISJOINT_B": 1,
+    "SYN_TOO_SHORT": 0,
+    "SYN_EXACT_K": 1,
+    "SYN_CONTAINED": 5,
+    "SYN_CONTAINER": 20,
+    "SYN_NONSTD_U": 9,
+    "SYN_NONSTD_X": 9
+  },
+  "pairwise_exact_jaccard": {
+    "SYN_IDENT_A|SYN_IDENT_B": {
+      "jaccard": 1.0,
+      "intersection": 17,
+      "union": 17,
+      "containment_a_in_b": 1.0,
+      "containment_b_in_a": 1.0
+    },
+    "SYN_DISJOINT_A|SYN_DISJOINT_B": {
+      "jaccard": 0.0,
+      "intersection": 0,
+      "union": 2,
+      "containment_a_in_b": 0.0,
+      "containment_b_in_a": 0.0
+    },
+    "SYN_CONTAINED|SYN_CONTAINER": {
+      "jaccard": 0.25,
+      "intersection": 5,
+      "union": 20,
+      "containment_a_in_b": 1.0,
+      "containment_b_in_a": 0.25
+    },
+    "SYN_IDENT_A|SYN_TOO_SHORT": {
+      "jaccard": 0.0,
+      "intersection": 0,
+      "union": 17,
+      "containment_a_in_b": 0.0,
+      "containment_b_in_a": null
+    },
+    "SYN_NONSTD_U|SYN_NONSTD_X": {
+      "jaccard": 1.0,
+      "intersection": 9,
+      "union": 9,
+      "containment_a_in_b": 1.0,
+      "containment_b_in_a": 1.0
+    }
+  }
+}
