@@ -102,3 +102,25 @@ SYNTHETIC_PAIRS = [
     ("SYN_NONSTD_U", "SYN_NONSTD_X"),
 ]
 
+def wrap(seq: str, width: int = LINE_WIDTH) -> str:
+    """Wrap sequence to line width"""
+    return "\n".join(seq[i:i + width] for i in range(0, len(seq), width))
+
+def write_fasta(records: list[ProteinRecord], path: pathlib.Path) -> None:
+    """Write records to FASTA file"""
+    with path.open("w", encoding="utf-8") as fh:
+        for rec in records:
+            if rec.accession.startswith("SYN_"):
+                header = f">syn|{rec.accession}|{rec.entry_name} {rec.description}"
+            else:
+                header = f">sp{rec.accession}|{rec.entry_name} {rec.description}"
+            fh.write(f"{header}\n")
+            if rec.sequence:
+                fh.write(f"{wrap(rec.sequence)}\n")
+            else:
+                fh.write("\n")  # empty sequence, just a newline
+
+def deterministic_fill(
+        available: list[ProteinRecord], n_target: int, exluded: set[str]
+) -> list[str]:
+    
