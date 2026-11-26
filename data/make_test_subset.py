@@ -121,6 +121,46 @@ def write_fasta(records: list[ProteinRecord], path: pathlib.Path) -> None:
                 fh.write("\n")  # empty sequence, just a newline
 
 def deterministic_fill(
-        available: list[ProteinRecord], n_target: int, exluded: set[str]
+        available: list[ProteinRecord], n_target: int, exclude: set[str]
 ) -> list[str]:
+    """Pick n_target accessions evenly spaced across the sorted accession list
+    Even spacing over sorted accessions gives a spread across UniPort's 
+    accession space rather than a run of adjacent entries without needed a random seed. 
+    """
+
+    pool = [a for a in sorted(available) if a not in exclude]
+
+    if n_target <= 0 or not pool:
+        return []
+    if n_target >= len(pool):
+        return pool
+    step = len(pool) / n_target
+    return [pool[int(i * step)] for i in range(n_target)]
+
+def expected_build(synthetic: list[ProteinRecord], k: int) -> dict:
+    """Ground-truth k-mer sizes and pairwise Jaccard for the synthetic cases"""
+    by_acc = {r.accession: r for r in synthetic}
+    pairs = {}
+
+    for a,b in SYNTHETIC_PAIRS:
+        ka = reference_kmer_set(by_acc[a].sequence, k)
+        kb = reference_kmer_set(by_acc[b].sequence, k)
+        pairs[f"{a}|{b}"] = {
+            "jacard": reference_jaccard(ka, kb),
+            "intersection": len(ka & kb),
+            "union": len(ka | kb),
+            "containment_a_in_b": len(ka & kb) / len(ka) if ka else None,
+            "containment_b_in_a": len(ka & kb) / len(kb) if kb else None,
+        }
+
+    return {
+        "k": k,
+        "kmer_set_sizes": {a: len(reference_kmer_set(r.sequence, k))
+                           for a, r in by_acc.items()},
+        "pairwise_exact_jaccard": pairs,
+    }
+
+def main() -> int:
+    
+
     
