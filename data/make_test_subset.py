@@ -4,10 +4,10 @@ Build the ~50 sequence test subset from the full proteome set.
 Usage:
     python data/make_test_subset.py
 data/human_proteome_reviewed.fasta (must exist before running this script)
-    python data/make_test_subset.py --fasta PATH --out data/test_subset.fasta
+    python data/make_test_subset.py --fasta PATH
 Produces:
     data/test_subset.fasta
-    data/test_subset_provenance.json (ground truth values for synthetic cases)
+    data/test_subset_expected.json (ground truth values for synthetic cases)
 
 Subset is built deterministically from full set
 - no random seed, no sampling library, nothing drifts between machines
@@ -28,7 +28,7 @@ import json
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent[1] / "src"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from data_loader import (ProteinRecord, load_fasta, reference_kmer_set, reference_jaccard)
 
@@ -113,7 +113,7 @@ def write_fasta(records: list[ProteinRecord], path: pathlib.Path) -> None:
             if rec.accession.startswith("SYN_"):
                 header = f">syn|{rec.accession}|{rec.entry_name} {rec.description}"
             else:
-                header = f">sp{rec.accession}|{rec.entry_name} {rec.description}"
+                header = f">sp|{rec.accession}|{rec.entry_name} {rec.description}"
             fh.write(f"{header}\n")
             if rec.sequence:
                 fh.write(f"{wrap(rec.sequence)}\n")
@@ -146,7 +146,7 @@ def expected_build(synthetic: list[ProteinRecord], k: int) -> dict:
         ka = reference_kmer_set(by_acc[a].sequence, k)
         kb = reference_kmer_set(by_acc[b].sequence, k)
         pairs[f"{a}|{b}"] = {
-            "jacard": reference_jaccard(ka, kb),
+            "jaccard": reference_jaccard(ka, kb),
             "intersection": len(ka & kb),
             "union": len(ka | kb),
             "containment_a_in_b": len(ka & kb) / len(ka) if ka else None,
@@ -161,6 +161,51 @@ def expected_build(synthetic: list[ProteinRecord], k: int) -> dict:
     }
 
 def main() -> int:
-    
+    here = pathlib.Path(__file__).resolve().parent
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fasta", type=pathlib.Path,
+                    default=here / "human_proteome_reviewed.fasta")
+    ap.add_argument("-k", type=int, default=4)
+    args = ap.parse_args()
+
+    if not args.fasta.exists():
+        print(f"ERROR: {args.fasta} not found. Run download_proteome.py first.",
+              file=sys.stderr)
+        return 1
+
+    all_records, report = load_fasta(args.fasta)
+    print(report.summary(), file=sys.stderr)
+
+    required = {**MAGE_A_FAMILY, **TITIN, **UNRELATED} # the double ** unpacks a dict into another dict -- merges them
+    chosen = [a for a in required if a in all_records]
+    missing = [f"{a} ({name})" for a, name in required.items() if a not in all_records]
+
+    if missing:
+        print("WARNING: not in the download: " + ", ".join(missing), file=sys.stderr)
+
+    n_fill = TARGET_SIZE - len(chosen) - len(SYNTHETIC)
+    chosen += deterministic_fill(list(all_records), n_fill, exclude=set(chosen))
+
+
+    synthetic = [ProteinRecord(a, a, d, s) for a, (d,s) in SYNTHETIC.items()] # build list of proteinRecord from the SYNTHETIC dict
+    subset = sorted((all_records[a] for a in chosen),                         # 3 things happening at once, data shape, unpacking, construction 
+                    key=lambda r: r.accession) + synthetic
+
+    write_fasta(subset, here / "test_subset.fasta")
+    (here / "test_subset_expected.json").write_text(
+        json.dumps(expected_build(synthetic, args.k), indent=2) + "\n",
+        encoding="utf-8"
+    )
+
+    print(f"Wrote test_subset.fasta ({len(subset)} records: "
+          f"{len(subset) - len(synthetic)} real + {len(synthetic)} synthetic) "
+          f"and test_subset_expected.json at k={args.k}") 
+    return 1 if missing else 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
 
     
