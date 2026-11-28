@@ -4,7 +4,6 @@ import pathlib as pl
 import random as rd
 import itertools as it
 import argparse as ap
-
 from exact import (
     Fasta_loder,
     extract_vector_20,
@@ -97,6 +96,7 @@ def reference_build(proteome: dict[str, str], k: int = 6, n_randos: int = 300) -
 def main() -> int:
     parser = ap.ArgumentParser()
     parser.add_argument("--fasta", type=pl.Path, default=pl.Path("data/human_proteome_reviewed.fasta"))
+    parser.add_argument("--k", type=int, default=6)
     parser.add_argument("---saturation", action="store_true")
     args = parser.parse_args()
 
