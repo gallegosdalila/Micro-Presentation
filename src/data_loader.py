@@ -19,7 +19,7 @@ Usage:
     seq = records["P43357"].sequence
 
 """
-
+# -- Note: constants are upper case & functions are lower case -- #
 # compatibility import for Python versions
 from __future__ import annotations
 
