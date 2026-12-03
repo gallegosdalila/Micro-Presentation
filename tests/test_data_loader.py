@@ -15,3 +15,112 @@ import sys
 
 import pytest 
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from data_loader import (
+    AA_INDEX,
+    ALPHABET_SIZE,
+    NON_STANDARD_AA,
+    STANDARD_AA,
+    load_fasta,
+    parse_header,
+    reference_decode,
+    reference_encode,
+    reference_jaccard,
+    reference_kmer_set,
+)
+
+SUBSET = ROOT / "data" / "test_subset.fasta"
+EXPECTED = ROOT / "data" / "test_subset_expected.json"
+
+
+# --- alphabet -- #
+
+def test_alphabet_unique():
+    assert len(STANDARD_AA) == 20
+    assert len(set(STANDARD_AA)) == 20
+    assert ALPHABET_SIZE == 20
+
+def test_std_nonstd_no_overlap():
+    """If fails, every encoded kmer value changes meaning"""
+    assert STANDARD_AA == "ACDEFGHIKLMNPQRSTVWY"
+    assert AA_INDEX["A"] == 0
+    assert AA_INDEX["Y"] == 19
+
+# -- encoding -- #
+
+@pytest.mark.parameterize("kmer", ["AAAA", "ACDE", "YYYY", "WYAC", "MNPQ"])
+def test_encode_decode_trip(kmer):
+    assert reference_decode(reference_encode(kmer), len(kmer)) == kmer
+
+def test_encode_fits_range():
+    assert reference_encode("AAAA") == 0
+    assert reference_encode("YYYY") == 20**4 -1
+    assert reference_encode("YYYYY") == 20**5 -1
+    assert 20**5 -1 < 2**31 # fit 32-bit int
+
+def test_encode_for_k2():
+    seen = {reference_encode(a + b) for a in STANDARD_AA for b in STANDARD_AA}
+    assert len{seen} == 400
+
+
+# -- header parsing -- #
+
+def test_parse_uniprot_header():
+    acc, name, desc = parse_header(
+       ">sp|P43357|MAGA3_HUMAN Melanoma-associated antigen 3 "
+       "OS=Homo sapiens OX=9606 GN=MAGEA3 PE=1 SV=1" 
+    )
+    assert acc == "P43357"
+    assert name == "MAGA3_HUMAN"
+    assert desc == "Melanoma-associated antigen 3 "
+    assert "OS=" not in desc
+
+
+def test_parse_NOT_uniprot_header():
+    acc, name, desc = parse_header(">SYN_IDENT_A synthetic identical pair")
+    assert acc == "SYN_IDENT_A"
+    assert desc == "synthetic identical pair"
+
+
+# -- reference k-mer generation -- #
+
+def test_kmer_count_formula():
+    """L - k + 1 positions before de-duplication, from section 3 in notes"""
+    seq = "ACDEFGHIKL" # length 10 with no repeated kmers
+    assert len(reference_kmer_set(seq, 4)) == len(seq) - 4 + 1
+
+def test_kmers_duplicated():
+    assert len(reference_kmer_set("AAAAAAAA", 4)) == 1
+
+def test_sequence_shorter_than_k_give_empty():
+    assert reference_kmer_set("ACD", 4) == set()
+
+def test_sequence_exactly_k_give_kmer():
+    assert reference_kmer_set("ACDE", 4) == {"ACDE"}
+
+def test_nonstd_residues_are_excluded():
+    kmers = reference_kmer_set("ACDEFGUHIKLM", 4)
+    assert all("U" not in km for km in kmers)
+    # theres 9 positions total, the 4 spanning "U" are dropped so leaves 5
+    assert len(kmers) == 5
+
+def test_all_nonstd_give_empty():
+    assert reference_kmer_set("UUUUXXXX", 4) == set()
+
+
+# -- reference jaccard -- #
+
+def test_jaccard_identical():
+    s = reference_kmer_set("ACDEFGHIKLMNPQRSTVWY", 4)
+    assert reference_jaccard(s, s) == 1.0
+
+
+def test_jaccard_disjoint():
+    a = reference_kmer_set("AAAAAAAA", 4)
+    b = reference_kmer_set("CCCCCCCC", 4)
+    assert reference_jaccard(a, b) == 0.0
+
+def test_jaccard_both_empty_zero():
+    """"""
