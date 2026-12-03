@@ -1,4 +1,3 @@
-cat > src/minhash.py <<'PYEOF'
 """
 MinHash signatures for protein k-mer sets.
 
