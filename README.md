@@ -130,13 +130,58 @@ pytest
 ```
 
 ### Getting the data
-The 50-sequence test set (`data/test_subset.fasta`) is already in the repo.
+The 50-sequence test set (`data/test_subset.fasta`) is already in the repo -- no download required.
+
+For the full proteome:
+
+```bash
+python data/download_proteome.py
+```
+
+To rebuild the test subset from the full proteome:
+
+```bash
+python data/make_test_subset.py
+```
+Dataset details and preprocessing decisions are in [`data/README.d`](data/README.md).
+
+## Running the code
+
+All commands are run from the repository root. Each script puts `src` on the import path itself. 
+
+### Dataset load report
+
+```bash
+python src/data_loader.py data/test_subset.fasta
+python src/data_loader.py data/human_proteome_reviewed.fasta  # full proteome
+```
+prints sequence count, length range, non-standard residue counts and exact-duplicate sequences. 
+
+### K-mer extraction & clinical peptide comparisons
+
+```bash
+python src/kmers.py --fasta data/test_subset.fasta --4
+python src/kmers.py --fasta data/test_subset.fasta --k 4 --saturation
+```
+
+Reports exact Jaccard and containment for the clinical peptide pairs (MAGE-A3/titin, oxytocin/vasopressin), the whole MAGE-A3 vs titin protein comparison, and builds the exact-similarity reference pairs. `--saturation` adds the k-mer space saturation table.
+
+### Experiment 1: k-mer length and length asymmetry
+
+```bash
+python experiments/kmer_exp.py
+```
+
+Prints k-mer space saturation for k = 2 to 6, and mean exact Jaccard against mean containment across all protein pairs in the test subset. Shows why short k-mers saturate and how containment and Jaccard diverge with sequence length. 
+
+### 
 
 
 
 
 
-- Steps for running the demonstration notebook
+
+
 
 - Instructions for running the correctness tests
 
