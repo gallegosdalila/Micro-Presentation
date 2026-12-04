@@ -89,13 +89,20 @@ minhash-lsh-protein-similarity/
 | Integration and benchmarking | `notebooks/demo.ipynb`, `src/benchmark.py` |
 | Testing | `tests/test_algorithms.py`|
 
-## Setup Instructions - TBD
-The README will include:
-- Required Python version and dependencies (requirements.txt)
+## Setup Instructions
 
-- Instructions for installing the required packages
+### Requirements
 
-- Instructions for downloading or loading the protein dataset
+- **Python 3.9 or later**
+- `pytest` for the test suite
+
+Everything else uses the Python standard library. [MinHash will add `numpy` - insert when ]
+
+
+
+
+
+
 
 - Steps for running the demonstration notebook
 
