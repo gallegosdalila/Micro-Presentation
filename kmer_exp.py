@@ -1,10 +1,10 @@
-from data_loader import AA_INDEX, ALPHABET_SIZE
+from data_loader import AA_INDEX, ALPHABET_SIZE, load_fasta
 from kmers import kmer_saturation
 
 AA = set("ACDEFGHIKLMNPQRSTVWY")
 
 # Load sequences
-loaded = Fasta_loder("sequences.fasta")
+loaded = load_fasta("sequences.fasta")
 records = list(loaded.items()) if isinstance(loaded, dict) else list(loaded)
 
 # Saturation across k = 2 to 6 (from kmers.py)
