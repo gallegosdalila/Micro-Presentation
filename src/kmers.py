@@ -4,12 +4,7 @@ import random as rd
 import itertools as it
 import argparse as ap
 from data_loader import AA_INDEX, ALPHABET_SIZE
-from exact import (
-    Fasta_loder,
-    extract_vector_20,
-    exact_jaccard,
-    containment_jaccard,
-)
+
 
 
 # k-mer extraction
