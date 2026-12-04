@@ -203,7 +203,13 @@ writes `results/figures/exp4_scurve.png`.
 ```bash
 pytest tests/ -v
 ```
+`test/test_data_loader.py` covers the data layer: alphabet contract, base-20 encoding round-trip, FASTA header parsing, k-mer and Jaccard rules, and the synthetic ground-truth values in `data/test_subset_expected.json`. No download needed. 
 
+`tests/test_data_loader.py` is to cover kmers.py, minhash.py and lsh.py
+
+### Runtime benchmarking [insert]
+
+### Demo notebook [insert]
 
 
 
