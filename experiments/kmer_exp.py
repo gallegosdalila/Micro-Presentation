@@ -1,5 +1,15 @@
-from data_loader import AA_INDEX, ALPHABET_SIZE, load_fasta
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+
+from data_loader import AA_INDEX, load_fasta
+from exact import exact_jaccard, containment
 from kmers import kmer_saturation
+
+AA = set(AA_INDEX)
+
+
 
 # Load sequences
 loaded = load_fasta("sequences.fasta")
@@ -26,7 +36,7 @@ for k in range(2, 7):
             # Put shorter sequence first for containment
             s1, s2 = (kmer_sets[id1], kmer_sets[id2]) if len(records[i][1]) <= len(records[j][1]) else (kmer_sets[id2], kmer_sets[id1])
             j_list.append(exact_jaccard(s1, s2))
-            c_list.append(containment_jaccard(s1, s2))
+            c_list.append(containment(s1, s2))
 
     print(f"{k} | {sum(j_list)/len(j_list):<11.4f} | {sum(c_list)/len(c_list):.4f}")
 

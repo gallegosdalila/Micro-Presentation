@@ -3,7 +3,8 @@ import pathlib as pl
 import random as rd
 import itertools as it
 import argparse as ap
-from data_loader import AA_INDEX, ALPHABET_SIZE
+from data_loader import AA_INDEX, ALPHABET_SIZE, load_fasta
+from exact import exact_jaccard, containment
 
 
 
@@ -39,31 +40,31 @@ def kmer_saturation(seqs: list[str], max_k: int = 10) -> None:
         print(f"{k:>2} | {len(unique_kmers):>14,} | {saturation:>9.2%}")
 
 
-def correct_pep_pairs(proteome: dict[str, str]) -> None:
+def correct_pep_pairs(proteome: dict[str, str], k: int = 4) -> None:
     # 9-mer peptide pairs (Clinical)
     # Pair A:
     # MAGE-A3 VS Cardiac Titin cross-reaction (6 intersection / 12 union)
     assert "EVDPIGHLY" in proteome["P43357"] and "ESDPIVAQY" in proteome["Q8WZ42"]
 
-    jaccard_mage_titin = exact_jaccard(extract_vector_20("EVDPIGHLY"), extract_vector_20("ESDPIVAQY"))
-    containment_mage_titin = containment_jaccard(extract_vector_20("EVDPIGHLY"), extract_vector_20("ESDPIVAQY"))
+    jaccard_mage_titin = exact_jaccard(kmer_set("EVDPIGHLY", k),kmer_set("ESDPIVAQY", k))
+    containment_mage_titin = containment(kmer_set("EVDPIGHLY", k), kmer_set("ESDPIVAQY", k))
 
     assert mt.isclose(jaccard_mage_titin, 6 / 12, rel_tol=1e-9)
     assert mt.isclose(containment_mage_titin, 6 / 9, rel_tol=1e-9)
 
     # Pair B:
     # Oxytocin vs Vasopresin 9-mers(7 intersection/ 11 union)
-    jaccard_vaso_oxy = exact_jaccard(extract_vector_20("CYIQNCPLG"), extract_vector_20("CYFQNCPRG"))
+    jaccard_vaso_oxy = exact_jaccard(kmer_set("CYIQNCPLG", k), kmer_set("CYFQNCPRG", k))
     assert mt.isclose(jaccard_vaso_oxy, 7 / 11, rel_tol=1e-9)
 
     # Full proteins compared here
-    v_mage3 = extract_vector_20(proteome["P43357"])
-    v_titin = extract_vector_20(proteome["Q8WZ42"])
+    v_mage3 = kmer_set(proteome["P43357"], k)
+    v_titin = kmer_set(proteome["Q8WZ42"], k)
 
     # ID by self comparison
     assert exact_jaccard(v_mage3, v_mage3) == 1.0
     jaccard_full = exact_jaccard(v_mage3, v_titin)
-    containment_full = containment_jaccard(v_mage3, v_titin)
+    containment_full = containment(v_mage3, v_titin)
     assert jaccard_full < 0.02 and containment_full > 0.95
 
     print(
@@ -81,7 +82,8 @@ def reference_build(proteome: dict[str, str], k: int = 6, n_randos: int = 300) -
     ref_sequences = ["P43357", "Q8WZ42", "P43355", "P43361"]
     seq_pool = [prot_id for prot_id in ref_sequences if prot_id in proteome]
 
-    seq_pool += rd.Random(42).sample([prot for prot in proteome if prot not in seq_pool], k=n_randos)
+    others = [prot for prot in proteome if prot not in seq_pool]
+    seq_pool += rd.Random(42).sample(others, k=min(n_randos, len(others)))
 
     kmers = {
         prot_id: kmer_set(proteome[prot_id], k)
@@ -89,9 +91,8 @@ def reference_build(proteome: dict[str, str], k: int = 6, n_randos: int = 300) -
     }
 
     return {
-        (a, b): len(kmers[a] & kmers[b]) / len(kmers[a] | kmers[b])
+        (a, b): exact_jaccard(kmers[a], kmers[b])
         for a, b in it.combinations(seq_pool, 2)
-        if kmers[a] or kmers[b]
     }
 
 
@@ -105,12 +106,13 @@ def main() -> int:
     if not args.fasta.exists():
         print(f"ERROR: FASTA file not located at {args.fasta}. Run download_proteome.py first.")
         return 1
-    proteome = Fasta_loder(args.fasta)
+    records, _ = load_fasta(args.fasta)
+    proteome = {acc: rec.sequence for acc, rec in records.items()}
 
     if args.saturation:
-        kmer_saturation(list(proteome.values()))
+        kmer_saturation(list(proteome.values()), max_k=6)
 
-    correct_pep_pairs(proteome)
+    correct_pep_pairs(proteome, k=args.k)
     ref = reference_build(proteome, k=args.k)
     print(f"Built {len(ref):,} floor reference pairs (k={args.k}).")
     return 0
