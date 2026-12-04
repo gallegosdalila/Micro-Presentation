@@ -12,8 +12,8 @@ AA = set(AA_INDEX)
 
 
 # Load sequences
-loaded = load_fasta("sequences.fasta")
-records = list(loaded.items()) if isinstance(loaded, dict) else list(loaded)
+loaded, reports = load_fasta("data/test_subset.fasta")
+records = [(a, r.sequence) for a, r in loaded.items() if not a.startswith("SYN_")]
 
 # Saturation across k = 2 to 6 (from kmers.py)
 kmer_saturation([seq for _, seq in records], max_k=6)
