@@ -96,8 +96,24 @@ minhash-lsh-protein-similarity/
 - **Python 3.9 or later**
 - `pytest` for the test suite
 
-Everything else uses the Python standard library. [MinHash will add `numpy` - insert when ]
+Everything else uses the Python standard library. [MinHash will add `numpy` - insert when done]
 
+### Installation
+
+```bash
+git clone https://github.com/gallegosdalila/Micro-Presentation.git
+cd Micro-Presentation
+pip install -r requirements.txt
+```
+
+`requirements.txt` currently contains:
+
+```
+pytest
+numppy [update TBD]
+```
+
+### Getting the data
 
 
 
