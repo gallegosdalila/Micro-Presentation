@@ -42,15 +42,19 @@ def test_alphabet_unique():
     assert len(set(STANDARD_AA)) == 20
     assert ALPHABET_SIZE == 20
 
-def test_std_nonstd_no_overlap():
+def test_alphabet_ordering_fixed():
     """If fails, every encoded kmer value changes meaning"""
     assert STANDARD_AA == "ACDEFGHIKLMNPQRSTVWY"
     assert AA_INDEX["A"] == 0
     assert AA_INDEX["Y"] == 19
 
+def test_std_nonstd_nooverlap():
+    assert not (set(STANDARD_AA) & NON_STANDARD_AA)
+    
+
 # -- encoding -- #
 
-@pytest.mark.parameterize("kmer", ["AAAA", "ACDE", "YYYY", "WYAC", "MNPQ"])
+@pytest.mark.parametrize("kmer", ["AAAA", "ACDE", "YYYY", "WYAC", "MNPQ"])
 def test_encode_decode_trip(kmer):
     assert reference_decode(reference_encode(kmer), len(kmer)) == kmer
 
@@ -62,7 +66,7 @@ def test_encode_fits_range():
 
 def test_encode_for_k2():
     seen = {reference_encode(a + b) for a in STANDARD_AA for b in STANDARD_AA}
-    assert len{seen} == 400
+    assert len(seen) == 400
 
 
 # -- header parsing -- #
@@ -74,7 +78,7 @@ def test_parse_uniprot_header():
     )
     assert acc == "P43357"
     assert name == "MAGA3_HUMAN"
-    assert desc == "Melanoma-associated antigen 3 "
+    assert desc == "Melanoma-associated antigen 3"
     assert "OS=" not in desc
 
 
@@ -91,7 +95,7 @@ def test_kmer_count_formula():
     seq = "ACDEFGHIKL" # length 10 with no repeated kmers
     assert len(reference_kmer_set(seq, 4)) == len(seq) - 4 + 1
 
-def test_kmers_duplicated():
+def test_kmers_are_duplicated():
     assert len(reference_kmer_set("AAAAAAAA", 4)) == 1
 
 def test_sequence_shorter_than_k_give_empty():
@@ -169,7 +173,7 @@ class TestSubset:
         """write_fasta must emit headers that parse_header can read back"""
         records, _ = load_fasta(SUBSET)
         for acc in records:
-            assert "|" not in acc, f",alformed accession {acc!r}"
+            assert "|" not in acc, f"malformed accession {acc!r}"
             assert not acc.startswith(("sp", "syn")), f"db prefix leaked into {acc!r}"
 
     def test_accessions_are_unique(self):
@@ -179,4 +183,38 @@ class TestSubset:
 
 @pytest.mark.skipif(not EXPECTED.exists(), reason="run data/make_test_subset.py first")
 class TestGroundTruth:
+    """check pipeline against precomputed ground truth"""
+    @staticmethod
+    def _load():
+        expected = json.loads(EXPECTED.read_text())
+        records, _ = load_fasta(SUBSET)
+        return expected, records
 
+    def test_kmer_set_sizes_match(self):
+        expected, records = self._load()
+        k = expected["k"]
+        for acc, size in expected["kmer_set_sizes"].items():
+            got = len(reference_kmer_set(records[acc].sequence, k))
+            assert got == size, f"{acc}: expected {size} k-mers, got {got}"
+
+    def test_pairwise_jaccard_match(self):
+        expected, records = self._load()
+        k = expected["k"] 
+        for pair, vals in expected["pairwise_exact_jaccard"].items():
+            a, b = pair.split("|")
+            ka = reference_kmer_set(records[a].sequence, k)
+            kb = reference_kmer_set(records[b].sequence, k)
+
+            assert len(ka & kb) == vals["intersection"]
+            assert len(ka | kb) == vals["union"]
+            assert reference_jaccard(ka, kb) == pytest.approx(vals["jaccard"])
+
+    def test_containment_assymetry(self):
+        """MAGE-A limitation"""
+        expected, records = self._load()
+        k = expected["k"]
+        short = reference_kmer_set(records["SYN_CONTAINED"].sequence, k)
+        long_ = reference_kmer_set(records["SYN_CONTAINER"].sequence, k)
+        assert short <= long_                           # fully contained
+        assert len(short & long_) / len(short) == 1.0   # containment
+        assert reference_jaccard(short, long_) < 1.0    # jaccard is not
