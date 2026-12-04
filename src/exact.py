@@ -17,6 +17,3 @@ def containment(a: set, b: set) -> float:
     if not a:
         return 0.0
     return len(a & b) / len(a) # shared k-mers as a fraction of a's total
-
-
- 
