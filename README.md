@@ -174,11 +174,35 @@ python experiments/kmer_exp.py
 
 Prints k-mer space saturation for k = 2 to 6, and mean exact Jaccard against mean containment across all protein pairs in the test subset. Shows why short k-mers saturate and how containment and Jaccard diverge with sequence length. 
 
-### 
+### Experiment 3 - MinHash Accuracy
 
+```bash
+python experiments/minhash_exp.py --fasta data/test_subset.fasta
+python experiments/minhash_exp.py --fasta data/human_proteome_reviewed.fasta
+```
 
+Options: `--k` (default 5), `--sample` (proteins to sample from the full proteome, default 6000), `--seed` (default 42), `--outdir` (default `results/figures`).
 
+Bins protein pairs by exact Jaccard, then reports mean absolute error at 32, 64 and 128 hash functions against the theoretical standard error. Binning here matters: 
+- random protein pairs sit near zero similarity, so an un-binned average would hide how the estimator behaves on the pairs you actually care about.
 
+Writes `results/figures/exp3_accuracy_scatter.png` and `exp3_error_by_signature_size.png`.
+
+### Experiment 4 - LSH retrieval
+
+```bash
+python experiments/exp4_lsh_retrieval.py
+```
+
+Runs on the test subset. Compares 4 bands/rows splits of the 128-value signature, averaged over 20 hash seeds, reporting recall and candidates per query against the exact-Jaccard answer key and against the S-curved prediction 1 - (1 - J^r)^b.
+
+writes `results/figures/exp4_scurve.png`.
+
+### Running the tests
+
+```bash
+pytest tests/ -v
+```
 
 
 
