@@ -9,11 +9,11 @@ The biological application focuses on MAGE-A family proteins and published cases
 
 This implementation is intended for computational similarity screening; it does not predict or confirm biological cross-reactivity. 
 
-## Dataset -TBD 
+## Dataset 
 
-The primary dataset is the reviewed human reference proteome from UniProt (Swiss-Prot), containing approximately 20,400 canonical protein sequences. The final sequence count will be confirmed after downloading the dataset. [got to update once project complete ]
+The primary dataset is the reviewed human reference proteome from UniProt (Swiss-Prot), containing 20,414 canonical protein sequences (UniProt release 2026_04, downloaded 2026-11-22).
 
-Development and testing will use a smaller dataset of approximately 50 protein sequences before scaling to the full proteome. [also maybe update ]
+Development and testing will use a smaller dataset of approximately 50 protein sequences (`data/test_subset.fasta`) before scaling to the full proteome. [also maybe update ]
 
 The test dataset will include:
 - MAGE-A family proteins
@@ -44,7 +44,7 @@ Evaluation: Compare approximate results against exact similarity and assess retr
 ## Repo Structure - also TBD 
 
 ```text
-minhash-lsh-protein-similarity/
+Micro-Presentation/
 │
 ├── README.md
 ├── requirements.txt
@@ -58,19 +58,30 @@ minhash-lsh-protein-similarity/
 │   ├── lsh.py
 │   └── benchmark.py
 │
+├── experiments/
+│   ├── exp1_kmer_length.py
+│   ├── kmer_exp.py
+│   ├── minhash_exp.py
+│   └── exp4_lsh_retrieval.py
+│
 ├── tests/
-│   └── test_algorithms.py
+│   ├── test_algorithms.py
+│   └── test_data_loader.py
 │
 ├── data/
 │   ├── README.md
-│   └── download_proteome.py
+│   ├── download_proteome.py
+│   ├── make_test_subset.py
+│   ├── test_subset.fasta
+│   ├── test_subset_expected.json
+│   └── dataset_provenance.json
 │
 ├── docs/
 │   ├── references.md
 │   └── contributions.md
 │
 ├── notebooks/
-│   └── demo.ipynb
+│   └── demo.ipynb  (in progress)
 │
 └── results/
     └── figures/
@@ -83,11 +94,11 @@ minhash-lsh-protein-similarity/
 | Component | Main Files |
 |---|---|
 | Data loading and FASTA parsing | `src/data_loader.py`, `data/download_proteome.py` |
-| K-mer generation and exact similarity | `src/kmers.py`, `src/exact.py` |
-| MinHash | `src/minhash.py` |
-| LSH | `src/lsh.py` |
+| K-mer generation and exact similarity | `src/kmers.py`, `src/exact.py`, `experiments/kmer_exp.py` |
+| MinHash | `src/minhash.py`, `experiments/minhash_exp.py` |
+| LSH | `src/lsh.py`, `experiments/exp4_lsh_retrieval.py` |
 | Integration and benchmarking | `notebooks/demo.ipynb`, `src/benchmark.py` |
-| Testing | `tests/test_algorithms.py`|
+| Testing | `tests/test_algorithms.py`, `tests/test_data_loader.py` |
 
 ## Setup Instructions
 
@@ -95,6 +106,9 @@ minhash-lsh-protein-similarity/
 
 - **Python 3.9 or later**
 - `pytest` for the test suite
+- `numpy`
+- `scipy`
+- `matplotlib`
 
 Everything else uses the Python standard library. [MinHash will add `numpy` - insert when done]
 
@@ -106,15 +120,17 @@ cd Micro-Presentation
 pip install -r requirements.txt
 ```
 
-`requirements.txt` currently contains:
+`requirements.txt` contains:
 
 ```
+numpy
+scipy
+matplotlib
 pytest
-numppy [update TBD]
 ```
 
 ### Getting the data
-
+The 50-sequence test set (`data/test_subset.fasta`) is already in the repo.
 
 
 
