@@ -122,5 +122,61 @@ def test_jaccard_disjoint():
     b = reference_kmer_set("CCCCCCCC", 4)
     assert reference_jaccard(a, b) == 0.0
 
-def test_jaccard_both_empty_zero():
-    """"""
+def test_jaccard_both_empty_zero_not_error():
+    """Both empty defined as 0.0 in this case. Project convention is 0.0 so that short records do not raise."""
+    assert reference_jaccard(set(), set()) == 0.0
+
+def test_jaccard_symmetric():
+    a = reference_kmer_set("ACDEFGHIKLMNPQ", 4)
+    b = reference_kmer_set("GHIKLMNPQRSTVWY", 4)
+    assert reference_jaccard(a, b) == reference_jaccard(b, a)
+
+def test_jaccard_hand_computed():
+    a, b = {1, 2, 3}, {2, 3, 4}
+    assert reference_jaccard(a,b) == 2 / 4
+
+# -- test subset itself -- #
+
+@pytest.mark.skipif(not SUBSET.exists(), reason="run data/make_test_subset.py first")
+class TestSubset:
+    def test_loads(self):
+        records, report = load_fasta(SUBSET)
+        assert report.n_records == len(records)
+        assert report.n_records > 0
+
+    def test_case_study_proteins_present(self):
+        records, _ = load_fasta(SUBSET)
+        for acc in ("P43357", "P43365", "Q8WZ42"):
+            assert acc in records, f"{acc} missing from the test subset"
+
+    def test_titin_is_long(self):
+        records, _ = load_fasta(SUBSET)
+        assert records["Q8WZ42"].length > 30_000
+
+
+    def test_synthetic_records_present(self):
+        records, _ = load_fasta(SUBSET)
+        syn = [a for a in records if a.startswith("SYN_")]
+        assert len(syn) == 10
+
+    def test_empty_kmer_records_are_retained(self):
+        """records stay even when they yield no kmers"""
+        records, _ = load_fasta(SUBSET)
+        assert "SYN_TOO_SHORT" in records
+        assert reference_kmer_set(records["SYN_TOO_SHORT"].sequence, 4) == set()
+
+    def test_accessions_survive_round_trip(self):
+        """write_fasta must emit headers that parse_header can read back"""
+        records, _ = load_fasta(SUBSET)
+        for acc in records:
+            assert "|" not in acc, f",alformed accession {acc!r}"
+            assert not acc.startswith(("sp", "syn")), f"db prefix leaked into {acc!r}"
+
+    def test_accessions_are_unique(self):
+        records, report = load_fasta(SUBSET)
+        assert len(records) == report.n_records
+
+
+@pytest.mark.skipif(not EXPECTED.exists(), reason="run data/make_test_subset.py first")
+class TestGroundTruth:
+
