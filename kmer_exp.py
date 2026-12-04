@@ -1,4 +1,4 @@
-from exact import Fasta_loder, exact_jaccard, containment_jaccard
+from data_loader import AA_INDEX, ALPHABET_SIZE
 from kmers import kmer_saturation
 
 AA = set("ACDEFGHIKLMNPQRSTVWY")
