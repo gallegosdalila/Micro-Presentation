@@ -5,9 +5,9 @@ Run `data/download_proteome.py` to download the reviewed human reference proteom
 The full FASTA file is not included in the repository. The smaller `test_subset.fasta` file (~50 sequences) is included and contains MAGE-A family proteins, titin, unrelated proteins, and synthetic sequences for unit testing.
 
 Record the following when downloading the data:
-- UniProt release version: 
+- UniProt release version: 2026_04
 - Download date: 11/22/26
-- Final sequence count: 
+- Final sequence count: 20,414
 
 
 # Notes
