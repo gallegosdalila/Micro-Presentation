@@ -2,4 +2,5 @@ data/*.fasta
 !data/test_subset.fasta
 __pycache__/
 *.pyc
-.pytest_cache/
+.pytest_cache/.DS_Store
+**/.DS_Store

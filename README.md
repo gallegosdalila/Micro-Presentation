@@ -3,7 +3,7 @@
 ## Overview 
 This project implements MinHash and Local-Sensitivity Hashing(LSH) in Python to identify proteins with similar amino acid sequences in the human proteome. 
 
-MinHash estimates Jaccard similarity using compact signatures, while LSH allows for the retrieval of candidate proteins. We will compare the results against exact Jaccard similarity to evaluate accuracy, retrieval performance, and computational efficiency.
+MinHash estimates Jaccard similarity using compact signatures, while LSH allows for the retrieval of candidate proteins. We compare the results against exact Jaccard similarity to evaluate accuracy, retrieval performance, and computational efficiency.
 
 The biological application focuses on MAGE-A family proteins and published cases of off-target recognition in engineered T-cell therapy. The goal is to evaluate how sequence similarity screening can identify candidates for further probing while also examining the limitations of this approach. 
 
@@ -13,15 +13,15 @@ This implementation is intended for computational similarity screening; it does 
 
 The primary dataset is the reviewed human reference proteome from UniProt (Swiss-Prot), containing 20,414 canonical protein sequences (UniProt release 2026_04, downloaded 2026-11-22).
 
-Development and testing will use a smaller dataset of approximately 50 protein sequences (`data/test_subset.fasta`) before scaling to the full proteome. [also maybe update ]
+Development and testing use a smaller dataset of 50 protein sequences (`data/test_subset.fasta`) before scaling to the full proteome.
 
-The test dataset will include:
+The test dataset includes:
 - MAGE-A family proteins
 - Titin
 - Unrelated proteins for comparison
 - Synthetic sequences for correctness testing
 
-Dataset details, including the UniProt release, download date, sequence count, and preprocessing decisions, will be documented in [`data/README.md`](data/README.md).
+Dataset details, including the UniProt release, download date, sequence count, and preprocessing decisions, are documented in [`data/README.md`](data/README.md).
 
 ## Computational Approach 
 
@@ -35,13 +35,13 @@ K-mer generation: Divide protein sequences into overlapping subsequences of leng
 
 Exact Jaccard similarity: Calculate similarity between k-mer sets to establish reference values for evaluating MinHash and LSH.
 
-MinHash: Generate fixedl ength signatures to estimate Jaccard similarity.
+MinHash: Generate fixed length signatures to estimate Jaccard similarity.
 
 Locality Sensitive Hashing (LSH): Use signature banding and hash buckets to retrieve candidate proteins without comparing against every protein in the dataset.
 
 Evaluation: Compare approximate results against exact similarity and assess retrieval accuracy, computational efficiency, and biological limitations.
 
-## Repo Structure - also TBD 
+## Repo Structure
 
 ```text
 Micro-Presentation/
@@ -55,11 +55,9 @@ Micro-Presentation/
 │   ├── kmers.py
 │   ├── exact.py
 │   ├── minhash.py
-│   ├── lsh.py
-│   └── benchmark.py
+│   └── lsh.py
 │
 ├── experiments/
-│   ├── exp1_kmer_length.py
 │   ├── kmer_exp.py
 │   ├── minhash_exp.py
 │   └── exp4_lsh_retrieval.py
@@ -81,13 +79,11 @@ Micro-Presentation/
 │   └── contributions.md
 │
 ├── notebooks/
-│   └── demo.ipynb  (in progress)
+│   └── demo.ipynb
 │
 └── results/
     └── figures/
 ```
-
-[update as we move]
 
 ### Project Components 
 
@@ -97,7 +93,7 @@ Micro-Presentation/
 | K-mer generation and exact similarity | `src/kmers.py`, `src/exact.py`, `experiments/kmer_exp.py` |
 | MinHash | `src/minhash.py`, `experiments/minhash_exp.py` |
 | LSH | `src/lsh.py`, `experiments/exp4_lsh_retrieval.py` |
-| Integration and benchmarking | `notebooks/demo.ipynb`, `src/benchmark.py` |
+| Integration and benchmarking | `notebooks/demo.ipynb` |
 | Testing | `tests/test_algorithms.py`, `tests/test_data_loader.py` |
 
 ## Setup Instructions
@@ -110,7 +106,7 @@ Micro-Presentation/
 - `scipy`
 - `matplotlib`
 
-Everything else uses the Python standard library. [MinHash will add `numpy` - insert when done]
+Everything else uses the Python standard library.
 
 ### Installation
 
@@ -143,11 +139,19 @@ To rebuild the test subset from the full proteome:
 ```bash
 python data/make_test_subset.py
 ```
-Dataset details and preprocessing decisions are in [`data/README.d`](data/README.md).
+Dataset details and preprocessing decisions are in [`data/README.md`](data/README.md).
 
 ## Running the code
 
 All commands are run from the repository root. Each script puts `src` on the import path itself. 
+
+### Demo notebook
+
+```bash
+jupyter notebook notebooks/demo.ipynb
+```
+
+Runs the full pipeline on the test subset: loads the sequences, builds k-mer sets, MinHash signatures and the LSH index, queries MAGE-A3, verifies the candidates with exact Jaccard, reports recall and runtime, and compares the clinical peptide pair. This is the main demonstration.
 
 ### Dataset load report
 
@@ -160,7 +164,7 @@ prints sequence count, length range, non-standard residue counts and exact-dupli
 ### K-mer extraction & clinical peptide comparisons
 
 ```bash
-python src/kmers.py --fasta data/test_subset.fasta --4
+python src/kmers.py --fasta data/test_subset.fasta --k 4
 python src/kmers.py --fasta data/test_subset.fasta --k 4 --saturation
 ```
 
@@ -203,20 +207,12 @@ writes `results/figures/exp4_scurve.png`.
 ```bash
 pytest tests/ -v
 ```
-`test/test_data_loader.py` covers the data layer: alphabet contract, base-20 encoding round-trip, FASTA header parsing, k-mer and Jaccard rules, and the synthetic ground-truth values in `data/test_subset_expected.json`. No download needed. 
+`tests/test_data_loader.py` covers the data layer: alphabet contract, base-20 encoding round-trip, FASTA header parsing, k-mer and Jaccard rules, and the synthetic ground-truth values in `data/test_subset_expected.json`. No download needed. 
 
-`tests/test_data_loader.py` is to cover kmers.py, minhash.py and lsh.py
+`tests/test_algorithms.py` covers kmers.py, exact.py, minhash.py and lsh.py: k-mer encoding and extraction, exact Jaccard and containment, the clinical peptide values, MinHash signature construction and estimation, and LSH banding and retrieval probability.
 
-### Runtime benchmarking [insert]
-
-### Demo notebook [insert]
-
-
-
-- Instructions for running the correctness tests
-
-## Experiments TBD 
-The goal is to test the implementation using a smaller dataset before moving to the full human proteome.
+## Experiments
+The implementation was tested using a smaller dataset before moving to the full human proteome.
 
 Core evaluations:
 
@@ -227,17 +223,6 @@ MinHash accuracy: Compare estimated Jaccard similarity against exact values.
 - LSH retrieval: Evaluate candidate retrieval and recall.
 
 - Biological case study: Apply the approach to MAGE-A family proteins and examine the limitations illustrated by the MAGE-A3/titin example.
-
-Maybe these if time allows: 
-
-- effects of k-mer length and protein size on similarity
-
-- minHash accuracy across different signature lengths
-
-- LSH performance across different banding configurations
-
-- Runtime comparisons between exact and approximate searches
-- etc etc 
 
 ## Advantages and Limitations 
 MinHash and LSH can help narrow down which proteins to compare by estimating sequence similarity and retrieving potential matches without checking every protein individually.
@@ -257,42 +242,42 @@ Limitations:
 
 The MAGE-A family and MAGE-A3/titin examples help examine these limitations using biological sequences.
 
-### Starting Parameters
+### Parameters
 
-These are the starting settings so everyone can begin code - update tbd if need to. 
-
-- **Hash family:** `h(x) = (a * x + b) % p`, with `p = 2**31 - 1`. Use `np.int64` to avoid overflow. Generate `a` and `b` using a fixed random seed, with `1 <= a < p` and `0 <= b < p`. Use the same coefficients for all proteins. Encoded k-mers must satisfy `0 <= x < p`.
+- **K-mer length:** k = 5
+- **Signature length:** 128 hash functions
+- **LSH banding:** 64 bands x 2 rows, selected from the measured MAGE-A family similarities
+- **True match threshold:** exact Jaccard >= 0.3
+- **Hash family:** `h(x) = (a * x + b) % p`, with `p = 2**31 - 1`. Uses `np.int64` to avoid overflow. `a` and `b` are generated from a fixed random seed (274), with `1 <= a < p` and `0 <= b < p`. The same coefficients are used for all proteins. Encoded k-mers satisfy `0 <= x < p`.
 - **Signature dtype:** `np.int64`.
-- **Empty k-mer sets:** Fill the MinHash signature with `p` as a placeholder. Don't add empty signatures to the LSH index.
+- **Empty k-mer sets:** The MinHash signature is filled with `p` as a placeholder. Empty signatures are not added to the LSH index.
 - **Empty Jaccard sets:** `exact_jaccard()` returns `0.0` if both sets are empty.
 - **Empty containment:** `containment()` returns `0.0` if the query set is empty.
-- **Discarded k-mers:** Track how many k-mers are excluded during data processing. Keep `kmers()` returning `set[int]`.
-
-The main kmer length, MinHash signature length, and LSH banding configuration will be finalized after measuring the MAGE-A family similarities. 
+- **Discarded k-mers:** K-mers containing residues outside the 20 standard amino acids are discarded. Protein records are retained even when the resulting k-mer set is empty.
 
 ### LSH Constraint
 
 `num_bands * rows_per_band` must equal `num_hashes`.
 
-If the signature length doesn't match the LSH settings, raise a `ValueError`.
+If the signature length doesn't match the LSH settings, a `ValueError` is raised.
 
 
 ## Function Interfaces
 
-To start we can use these function interfaces:
-
 ```python
 # K-mer generation and exact similarity
-kmers(seq: str, k: int) -> set[int]
+kmer_set(sequence: str, k: int) -> set[int]
 exact_jaccard(a: set[int], b: set[int]) -> float
 containment(a: set[int], b: set[int]) -> float
 
 # MinHash
 minhash_signature(
-    kmer_set: set[int],
+    kmers: set[int],
     num_hashes: int,
     seed: int
 ) -> np.ndarray
+
+estimate_jaccard(sig_a: np.ndarray, sig_b: np.ndarray) -> float
 
 # LSH
 class LSHIndex:
@@ -304,12 +289,14 @@ class LSHIndex:
 
     def query(self, signature: np.ndarray) -> set[str]:
         ...
-```
 
-These are the starting interfaces for each module. We can update them if needed as we integrate the code! TBD 
+candidate_probability(j, b: int, r: int) -> np.ndarray
+```
 
 ## References
 
 This project uses published clinical studies, algorithm references, and protein sequence data from UniProt.
 
 The full reference list, including how each source is used in the project, is available in [docs/references.md](docs/references.md).
+
+Individual contributions are listed in [docs/contributions.md](docs/contributions.md).

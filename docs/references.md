@@ -73,15 +73,18 @@ Dicusses Mash Screen, which estimates sequence containment using MinHash. Releva
 
 Source of the reviewed human protein sequences for our analysis. Using Swiss-Prot canonical sequences gives us a consistent dataset without additional protein isoforms. Note: alternative isoforms won't be included.
 
-**Dataset details to confirm after download:** TBD 
+**Dataset details:**
 
-- UniProt release:
-- Download date:
-- Number of sequences:
-- Canonical sequences only:
-- Filtering and duplicate-handling decisions:
+- UniProt release: 2026_04
+- Download date: 2026-11-22
+- Number of sequences: 20,414
+- Canonical sequences only: yes, no alternative isoforms
+- Filtering: k-mers containing residues outside the 20 standard amino acids are discarded; protein records are retained even when the resulting k-mer set is empty
+- Duplicate handling: exact-duplicate sequences are detected and reported by `load_fasta`
 
-## Optional Extension
+Recorded in `data/dataset_provenance.json` with a SHA256 checksum of the downloaded FASTA.
+
+## Related Work 
 
 ### Ma, Tromp & Li (2002)
 
@@ -92,8 +95,3 @@ Source of the reviewed human protein sequences for our analysis. Using Swiss-Pro
 Ma, Tromp, and Li introduced spaced seeds, which allow matching at specific positions instead of requiring a continuous match. This could help address one limitation of exact k-mer matching, where amino acid substitutions can break up otherwise similar sequences.
 
 For example, the spaced-seed pattern 10111 matches positions 1, 3, 4, and 5 in the MAGE-A3 (EVDPI) and titin (ESDPI) peptide segments, even though the full peptides share no exact 4-mers.This shows how spaced seeds can identify similarities that exact contiguous k mers may miss.
-( for possible extension if time allows )
-
-## Additional References
-add here [tbd]
-
