@@ -108,7 +108,7 @@ def main() -> int:
     parser.add_argument("--fasta", type=pathlib.Path,
                         default=pathlib.Path("data/human_proteome_reviewed.fasta"))
     parser.add_argument("--k", type=int, default=5)
-    parser.add_argument("--sample", type=int, default=6000,
+    parser.add_argument("--sample", type=int, default=20414,
                         help="proteins to draw the stratified pairs from")
     parser.add_argument("--seed", type=int, default=42,
                         help="seed for choosing which proteins go in the sample")
