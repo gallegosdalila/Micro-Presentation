@@ -43,22 +43,22 @@ def kmer_saturation(seqs: list[str], max_k: int = 10) -> None:
 def correct_pep_pairs(proteome: dict[str, str], k: int = 4) -> None:
     # 9-mer peptide pairs (Clinical)
     # Pair A:
-    # MAGE-A3 VS Cardiac Titin cross-reaction (6 intersection / 12 union)
+    # MAGE-A3 VS Cardiac Titin cross-reaction
+    # 5 of 9 positions match but the longest identical run is 3 (DPI), so the two peptides share no k-mer at all at k >= 4
     assert "EVDPIGHLY" in proteome["P43357"] and "ESDPIVAQY" in proteome["Q8WZ42"]
 
-# compare at k = 1 (single amino acids)
-#    jaccard_mage_titin = exact_jaccard(kmer_set("EVDPIGHLY", k),kmer_set("ESDPIVAQY", k))
-#    containment_mage_titin = containment(kmer_set("EVDPIGHLY", k), kmer_set("ESDPIVAQY", k))
-    jaccard_mage_titin = exact_jaccard(kmer_set("EVDPIGHLY", 1),kmer_set("ESDPIVAQY", 1))
-    containment_mage_titin = containment(kmer_set("EVDPIGHLY", 1), kmer_set("ESDPIVAQY", 1))
+    jaccard_mage_titin = exact_jaccard(kmer_set("EVDPIGHLY", k), kmer_set("ESDPIVAQY", k))
+    containment_mage_titin = containment(kmer_set("EVDPIGHLY", k), kmer_set("ESDPIVAQY", k))
 
-    assert mt.isclose(jaccard_mage_titin, 6 / 12, rel_tol=1e-9)
-    assert mt.isclose(containment_mage_titin, 6 / 9, rel_tol=1e-9)
+    assert mt.isclose(jaccard_mage_titin, 0.0, abs_tol=1e-9)
+    assert mt.isclose(containment_mage_titin, 0.0, abs_tol=1e-9)
 
     # Pair B:
-    # Oxytocin vs Vasopresin 9-mers(6 intersection/ 10 union)
-    jaccard_vaso_oxy = exact_jaccard(kmer_set("CYIQNCPLG", 1), kmer_set("CYFQNCPRG", 1))
-    assert mt.isclose(jaccard_vaso_oxy, 6 / 10, rel_tol=1e-9)
+    # Oxytocin vs Vasopressin 9-mers. QNCP is the only shared 4-mer (1 intersection / 11 union),
+    # and at k >= 5 they share nothing either.
+    expected_vaso_oxy = 1 / 11 if k == 4 else 0.0
+    jaccard_vaso_oxy = exact_jaccard(kmer_set("CYIQNCPLG", k), kmer_set("CYFQNCPRG", k))
+    assert mt.isclose(jaccard_vaso_oxy, expected_vaso_oxy, abs_tol=1e-9)
 
     # Full proteins compared here
     v_mage3 = kmer_set(proteome["P43357"], k)
@@ -71,8 +71,8 @@ def correct_pep_pairs(proteome: dict[str, str], k: int = 4) -> None:
     assert jaccard_full < 0.02
 
     print(
-        f"[PASS] Clinical 9-mers -> MAGE-A3/Titan: {jaccard_mage_titin:.4f} (6/12) |"
-        f" Oxy/Vaso: {jaccard_vaso_oxy:.4f} (6/10)"
+        f"[PASS] Clinical 9-mers -> MAGE-A3/Titin: {jaccard_mage_titin:.4f} (no shared k-mers) |"
+        f" Oxy/Vaso: {jaccard_vaso_oxy:.4f}"
     )
 
     print(
