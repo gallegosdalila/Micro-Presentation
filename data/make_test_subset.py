@@ -149,8 +149,8 @@ def expected_build(synthetic: list[ProteinRecord], k: int) -> dict:
             "jaccard": reference_jaccard(ka, kb),
             "intersection": len(ka & kb),
             "union": len(ka | kb),
-            "containment_a_in_b": len(ka & kb) / len(ka) if ka else None,
-            "containment_b_in_a": len(ka & kb) / len(kb) if kb else None,
+            "containment_a_in_b": len(ka & kb) / len(ka) if ka else 0.0,
+            "containment_b_in_a": len(ka & kb) / len(kb) if kb else 0.0,
         }
 
     return {

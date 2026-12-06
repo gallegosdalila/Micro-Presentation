@@ -39,7 +39,7 @@
       "intersection": 0,
       "union": 17,
       "containment_a_in_b": 0.0,
-      "containment_b_in_a": null
+      "containment_b_in_a": 0.0
     },
     "SYN_NONSTD_U|SYN_NONSTD_X": {
       "jaccard": 1.0,
