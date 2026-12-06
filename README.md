@@ -77,6 +77,7 @@ Micro-Presentation/
 ├── docs/
 │   ├── references.md
 │   └── contributions.md
+│   └── presentation_slides.pdf
 │
 ├── notebooks/
 │   └── demo.ipynb
@@ -292,6 +293,10 @@ class LSHIndex:
 
 candidate_probability(j, b: int, r: int) -> np.ndarray
 ```
+## Presentation
+
+- [Presentation Slides](docs/presentation_slides.pdf)
+- [Team Contributions](docs/contributions.md)
 
 ## References
 
