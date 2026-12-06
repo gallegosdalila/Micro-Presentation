@@ -16,6 +16,9 @@
 - MinHash signature generation with a shared seeded hash family (`src/minhash.py`)
 - Accuracy experiment comparing MinHash estimates against exact Jaccard at 32, 64, and 128 hash functions (`experiments/minhash_exp.py`)
 - Accuracy and error figures
+- Dependency specification (`requirements.txt`)
+- MinHash accuracy slide
+- Presentation timed speaker notes
 
 ## Nisa
 - LSH banding, bucket construction, and candidate retrieval (`src/lsh.py`)
