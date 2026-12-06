@@ -29,6 +29,14 @@ Separate MAGE-A3 TCR trial reporting neurological toxicity linked to MAGE-A12 ex
 
 ** Note! Important distinction:** Different trial and TCR from Cameron/Linette, with HLA-A*02 rather than HLA-A*01 restriction and a different target peptide (`KVAELVHFL` vs. `EVDPIGHLY`). Whole-protein sequence similarity alone does not prove T-cell cross reactivity.
 
+### Spear et al. (2019)
+
+**Paper:** Understanding TCR affinity, antigen specificity, and cross-reactivity to improve TCR gene-modified T cells for cancer immunotherapy  
+**Journal:** Cancer Immunology, Immunotherapy, 68(11), 1881–1889  
+**DOI:** https://doi.org/10.1007/s00262-019-02401-0
+
+Focussed research review on how TCR affinity shapes antigen specificity, and how affinity enhancement can produce on- and off-target cross-reactivity in engineered T-cell therapy. Figure 1 distinguishes on-target/on-tumor, on-target/off-tumor, and off-target recognition; adapted on slide 2. Notes that the MAGE-A3 titin cross-reactivity arose from affinity-enhancing CDR2 mutations rather than being missed by screening.
+
 ## Algorithms and Computational Methods
 
 ### Rajaraman, Leskovec & Ullman (2013)
