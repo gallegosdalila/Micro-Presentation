@@ -28,7 +28,6 @@
 - S-curve figure comparing observed retrieval against theory
 
 ## Tracy
-## Tracy
 - Repository organization, folder structure, and shared function interfaces
 - Project outline, research objectives, and planning document
 - Presentation deck structure and slide drafts
