@@ -1,6 +1,7 @@
 # Contributions
 
 ## Dalila
+- Initial GitHub repository setup
 - UniProt download script and FASTA parser (`src/data_loader.py`, `data/download_proteome.py`)
 - Test subset of 50 sequences including MAGE-A proteins, titin, unrelated proteins, and synthetic test cases (`data/make_test_subset.py`)
 - Dataset provenance records: UniProt release, download date, sequence count, handling of duplicates and non-standard residues
@@ -27,7 +28,8 @@
 - S-curve figure comparing observed retrieval against theory
 
 ## Tracy
-- Initial GitHub repository setup, folder structure, and shared function interfaces
+## Tracy
+- Repository organization, folder structure, and shared function interfaces
 - Project outline, research objectives, and planning document
 - Presentation deck structure and slide drafts
 - Demo notebook connecting all modules (`notebooks/demo.ipynb`)
@@ -35,6 +37,8 @@
 - Computational performance benchmarking, including exact Jaccard search, LSH retrieval, and candidate verification
 - Time and space complexity analysis
 - Algorithm test suite covering k-mers, exact similarity, MinHash, and LSH (`tests/test_algorithms.py`)
+- Repository documentation: README, dataset notes, and reference list
+- Clean environment verification and reproducibility checks
 
 ## Shared
 All members contributed to integration, troubleshooting, interpreting results, documentation, and presentation preparation.
